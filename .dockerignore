@@ -1,0 +1,16 @@
+.git
+.gitignore
+README.md
+work distribution.md
+
+# Backend: only go.mod/go.sum/source are needed — no local build artifacts,
+# databases, or uploads (uploads is bind-mounted at runtime, not baked in).
+backend/social-network.db
+backend/*.db
+uploads/
+
+# Frontend: node_modules and .next are rebuilt inside the image; a local
+# next dev cache/build should never be copied in.
+frontend/node_modules
+frontend/.next
+frontend/.turbo

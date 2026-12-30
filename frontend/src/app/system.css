@@ -1,0 +1,5125 @@
+/* Solo Leveling "system window" primitives for the groups and events pages.
+   The palette lives in globals.css — only tokens that palette does not
+   already define are declared here, so light and dark both follow it. */
+
+:root {
+  --sys-radius: 2px;
+  --sys-glow: 0 0 12px var(--sys-glow);
+  --sys-glow-text: 0 0 10px var(--sys-glow);
+  --sys-gold: #8a6a12;
+  --sys-gold-line: rgba(138, 106, 18, 0.4);
+  --sys-success: #1a7f5a;
+  --sys-success-line: rgba(26, 127, 90, 0.4);
+  --font-sys: var(--font-geist-mono), "Courier New", monospace;
+}
+
+:root[data-theme="dark"] {
+  --sys-gold: #ffd479;
+  --sys-gold-line: rgba(255, 212, 121, 0.4);
+  --sys-success: #4fe0a8;
+  --sys-success-line: rgba(79, 224, 168, 0.4);
+}
+
+/* --- primitives ------------------------------------------------------ */
+
+/* Outer frame with the four corner brackets. Eight gradients, one L per
+   corner, so no extra markup is needed. */
+.sys-frame {
+  position: relative;
+  border: 1px solid var(--hair);
+  padding: 1.5rem;
+  background: var(--win);
+}
+
+.sys-frame::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  pointer-events: none;
+  --bk: var(--frame);
+  background:
+    linear-gradient(var(--bk), var(--bk)) left top / 20px 1px no-repeat,
+    linear-gradient(var(--bk), var(--bk)) left top / 1px 20px no-repeat,
+    linear-gradient(var(--bk), var(--bk)) right top / 20px 1px no-repeat,
+    linear-gradient(var(--bk), var(--bk)) right top / 1px 20px no-repeat,
+    linear-gradient(var(--bk), var(--bk)) left bottom / 20px 1px no-repeat,
+    linear-gradient(var(--bk), var(--bk)) left bottom / 1px 20px no-repeat,
+    linear-gradient(var(--bk), var(--bk)) right bottom / 20px 1px no-repeat,
+    linear-gradient(var(--bk), var(--bk)) right bottom / 1px 20px no-repeat;
+}
+
+.sys-panel {
+  position: relative;
+  border: 1px solid var(--hair);
+  background: var(--win);
+  padding: 1rem 1.1rem;
+}
+
+/* The lit top edge every panel in the reference has. */
+.sys-panel::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--glow), transparent);
+}
+
+.sys-title {
+  border: 1px solid var(--hair-strong);
+  padding: 0.7rem 1rem;
+  text-align: center;
+  font-size: clamp(1.1rem, 4vw, 1.6rem);
+  font-weight: 400;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--ice-hot);
+  text-shadow: var(--sys-glow-text);
+  background: linear-gradient(180deg, var(--panel), transparent);
+}
+
+.sys-subtitle {
+  margin-top: 0.6rem;
+  text-align: center;
+  font-family: var(--font-sys);
+  font-size: 0.65rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--ice);
+}
+
+.sys-subtitle::before {
+  content: "\25a0";
+  margin-right: 0.7em;
+  font-size: 0.8em;
+}
+
+.sys-heading {
+  font-family: var(--font-sys);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ice);
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--hair);
+}
+
+.sys-heading::before {
+  content: "\25a0";
+  margin-right: 0.7em;
+  font-size: 0.8em;
+}
+
+.sys-label {
+  display: block;
+  font-family: var(--font-sys);
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ice);
+  margin-bottom: 0.4rem;
+}
+
+.sys-label::before {
+  content: "\25a0";
+  margin-right: 0.6em;
+  font-size: 0.8em;
+}
+
+.sys-input,
+.sys-textarea {
+  width: 100%;
+  background: var(--field);
+  border: 1px solid var(--hair);
+  border-radius: var(--sys-radius);
+  color: var(--foreground);
+  font-family: var(--font-sys);
+  font-size: 0.85rem;
+  padding: 0.6rem 0.75rem;
+}
+
+.sys-textarea {
+  resize: vertical;
+}
+
+.sys-input::placeholder,
+.sys-textarea::placeholder {
+  color: var(--muted);
+}
+
+.sys-input:focus,
+.sys-textarea:focus {
+  outline: none;
+  border-color: var(--frame);
+  box-shadow: var(--sys-glow);
+}
+
+/* datetime-local paints its own icon dark-on-dark without this. */
+.sys-input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  filter: invert(var(--pick));
+  cursor: pointer;
+}
+
+.sys-btn {
+  border: 1px solid var(--hair-strong);
+  border-radius: var(--sys-radius);
+  background: var(--btn);
+  color: var(--ice-hot);
+  font-family: var(--font-sys);
+  font-size: 0.68rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  padding: 0.65rem 1.1rem;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s, color 0.15s;
+}
+
+.sys-btn:hover:not(:disabled) {
+  border-color: var(--frame);
+  box-shadow: var(--sys-glow);
+  color: var(--ice-hot);
+}
+
+.sys-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.sys-btn--block {
+  display: block;
+  width: 100%;
+  padding: 0.8rem 1rem;
+  letter-spacing: 0.34em;
+}
+
+.sys-btn--ghost {
+  background: transparent;
+  border-color: var(--hair);
+  color: var(--muted);
+}
+
+.sys-btn--danger:hover:not(:disabled) {
+  border-color: var(--danger);
+  box-shadow: 0 0 12px var(--danger-line);
+  color: var(--danger);
+}
+
+.sys-btn.is-chosen {
+  border-color: var(--frame);
+  color: var(--ice-hot);
+  box-shadow: var(--sys-glow);
+  background: var(--btn-hot);
+}
+
+/* The "18 / LEVEL" readout: one big figure, key-value pairs beside it. */
+.sys-readout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2.5rem;
+  margin-top: 1.4rem;
+}
+
+.sys-figure {
+  text-align: center;
+  line-height: 1;
+}
+
+.sys-figure__value {
+  display: block;
+  font-size: 2.6rem;
+  font-weight: 300;
+  color: var(--ice-hot);
+  text-shadow: var(--sys-glow-text);
+}
+
+.sys-figure__label {
+  display: block;
+  margin-top: 0.3rem;
+  font-family: var(--font-sys);
+  font-size: 0.58rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.sys-pairs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.sys-pair {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.sys-pair__k {
+  font-family: var(--font-sys);
+  font-size: 0.6rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.sys-pairs .sys-pair__k {
+  min-width: 5.5rem;
+}
+
+.sys-pair__v {
+  font-size: 0.85rem;
+  color: var(--foreground);
+}
+
+/* The STR / VIT / AGI grid. */
+.sys-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.5rem 1.75rem;
+}
+
+.sys-grid__row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--hair);
+}
+
+.sys-grid__k {
+  font-family: var(--font-sys);
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.sys-grid__v {
+  font-size: 1rem;
+  color: var(--ice-hot);
+}
+
+/* HP / MP bar. Only used where there is a real ratio to show. */
+.sys-bar {
+  position: relative;
+  height: 9px;
+  border: 1px solid var(--hair);
+  background: var(--field);
+  overflow: hidden;
+}
+
+.sys-bar__fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--ice), var(--ice-hot));
+  box-shadow: var(--sys-glow);
+  transition: width 0.25s;
+}
+
+.sys-tag {
+  border: 1px solid var(--hair);
+  border-radius: var(--sys-radius);
+  padding: 0.15rem 0.5rem;
+  font-family: var(--font-sys);
+  font-size: 0.58rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.sys-tag--member {
+  color: var(--ice);
+  border-color: var(--hair-strong);
+}
+
+.sys-tag--creator {
+  color: var(--sys-gold);
+  border-color: rgba(255, 212, 121, 0.4);
+}
+
+.sys-tag--invited {
+  color: var(--sys-success);
+  border-color: rgba(79, 224, 168, 0.4);
+}
+
+.sys-tabs {
+  display: flex;
+  border: 1px solid var(--hair);
+  margin: 1.25rem 0;
+}
+
+.sys-tabs button {
+  flex: 1;
+  background: transparent;
+  border: 0;
+  border-right: 1px solid var(--hair);
+  color: var(--muted);
+  font-family: var(--font-sys);
+  font-size: 0.66rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  padding: 0.7rem 0.5rem;
+  cursor: pointer;
+}
+
+.sys-tabs button:last-child {
+  border-right: 0;
+}
+
+.sys-tabs button.is-active {
+  color: var(--ice-hot);
+  background: linear-gradient(180deg, var(--panel), transparent);
+  box-shadow: inset 0 -2px 0 var(--frame);
+  text-shadow: var(--sys-glow-text);
+}
+
+/* One entry in a roster / invitation / request list. */
+.sys-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--hair);
+  background: var(--panel);
+}
+
+.sys-row:hover {
+  border-color: var(--hair-strong);
+}
+
+.sys-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.sys-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.sys-empty {
+  font-family: var(--font-sys);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: center;
+  padding: 1.25rem 0;
+}
+
+.sys-empty::before {
+  content: "// ";
+}
+
+.sys-error {
+  font-family: var(--font-sys);
+  font-size: 0.72rem;
+  color: var(--danger);
+  letter-spacing: 0.05em;
+}
+
+.sys-error::before {
+  content: "! ";
+  font-weight: 700;
+}
+
+.sys-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+/* --- groups + events pages ------------------------------------------- */
+
+.groups,
+.group {
+  max-width: 46rem;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.groups__section,
+.group__section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.group-card {
+  display: flex;
+  align-items: stretch;
+  gap: 1rem;
+  padding: 0.9rem 1rem;
+}
+
+.group-card__rank {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 4.25rem;
+  padding-right: 1rem;
+  border-right: 1px solid var(--hair);
+}
+
+.group-card__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.group-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.group-card__title {
+  font-size: 0.95rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ice-hot);
+}
+
+.group-card__title:hover,
+.group-card__title:focus-visible {
+  color: var(--ice-hot);
+  text-shadow: var(--sys-glow-text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--ice);
+}
+
+.group-card__description {
+  font-size: 0.85rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.group__header {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.group__description {
+  font-size: 0.88rem;
+  color: var(--muted);
+  text-align: center;
+  max-width: 34rem;
+  margin: 0 auto;
+  overflow-wrap: anywhere;
+}
+
+.group__action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.group__note {
+  font-family: var(--font-sys);
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: center;
+}
+
+.group__invite {
+  margin-top: 1.5rem;
+}
+
+.group__gated {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+  padding: 1.5rem 0;
+}
+
+.event-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.event-card__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.event-card__title {
+  font-size: 0.95rem;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ice-hot);
+}
+
+.event-card__when {
+  font-family: var(--font-sys);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  color: var(--ice);
+  white-space: nowrap;
+}
+
+.event-card__description {
+  font-size: 0.85rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.event-card__meter {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.event-card__meter .sys-bar {
+  flex: 1;
+}
+
+.event-card__ratio {
+  font-family: var(--font-sys);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.event-card__rsvp {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.event-card__rsvp .sys-btn {
+  flex: 1;
+}
+
+@media (max-width: 34rem) {
+  .group-card {
+    flex-direction: column;
+  }
+
+  .group-card__rank {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.6rem;
+    min-width: 0;
+    padding: 0 0 0.6rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--hair);
+  }
+
+  .group-card__rank .sys-figure__value {
+    font-size: 1.6rem;
+  }
+
+  .sys-frame {
+    padding: 1rem 0.85rem;
+  }
+}
+
+/* --- added controls: select, chips, links, small buttons -------------- */
+
+/* Native select arrow can't be themed, so it is replaced with a drawn one. */
+.sys-select {
+  width: 100%;
+  appearance: none;
+  background-color: var(--field);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--ice) 50%),
+    linear-gradient(135deg, var(--ice) 50%, transparent 50%);
+  background-position: right 1.1rem center, right 0.75rem center;
+  background-size: 6px 6px, 6px 6px;
+  background-repeat: no-repeat;
+  border: 1px solid var(--hair);
+  border-radius: var(--sys-radius);
+  color: var(--foreground);
+  font-family: var(--font-sys);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.6rem 2.2rem 0.6rem 0.75rem;
+  cursor: pointer;
+}
+
+.sys-select:focus {
+  outline: none;
+  border-color: var(--frame);
+  box-shadow: var(--sys-glow);
+}
+
+/* The dropdown list itself is OS-drawn; only these two properties land. */
+.sys-select option {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.sys-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.sys-chip {
+  background: transparent;
+  border: 1px solid var(--hair);
+  border-radius: var(--sys-radius);
+  color: var(--muted);
+  font-family: var(--font-sys);
+  font-size: 0.6rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 0.35rem 0.7rem;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.sys-chip:hover {
+  color: var(--ice);
+  border-color: var(--hair-strong);
+}
+
+.sys-chip.is-active {
+  color: var(--ice-hot);
+  border-color: var(--frame);
+  background: var(--btn);
+  box-shadow: var(--sys-glow);
+}
+
+.sys-btn--sm {
+  font-size: 0.6rem;
+  letter-spacing: 0.18em;
+  padding: 0.45rem 0.8rem;
+}
+
+/* Inline link that reads as clickable without relying on colour alone. */
+.sys-link {
+  color: var(--ice);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  transition: color 0.15s, text-decoration-color 0.15s;
+}
+
+.sys-link:hover,
+.sys-link:focus-visible {
+  color: var(--ice-hot);
+  text-decoration-color: var(--ice);
+}
+
+.sys-tag--category {
+  color: var(--ice);
+  border-color: var(--hair-strong);
+}
+
+.group-card__tags {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.group-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+/* The post composer is shared with the feed, so this is scoped to the group
+   page: the native "Choose File" button clashes badly with the panels. */
+.group__section input[type="file"] {
+  font-family: var(--font-sys);
+  font-size: 0.7rem;
+  color: var(--muted);
+  max-width: 100%;
+}
+
+.group__section input[type="file"]::file-selector-button {
+  border: 1px solid var(--hair-strong);
+  border-radius: var(--sys-radius);
+  background: var(--btn);
+  color: var(--ice-hot);
+  font-family: var(--font-sys);
+  font-size: 0.6rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 0.45rem 0.8rem;
+  margin-right: 0.75rem;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.group__section input[type="file"]::file-selector-button:hover {
+  border-color: var(--frame);
+  box-shadow: var(--sys-glow);
+}
+
+/* Same reasoning for the composer's own submit button and privacy select. */
+.group__section .composer button[type="submit"] {
+  border: 1px solid var(--hair-strong);
+  border-radius: var(--sys-radius);
+  background: var(--btn);
+  color: var(--ice-hot);
+  font-family: var(--font-sys);
+  font-size: 0.68rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  padding: 0.65rem 1.1rem;
+  cursor: pointer;
+}
+
+.group__section .composer button[type="submit"]:hover:not(:disabled) {
+  border-color: var(--frame);
+  box-shadow: var(--sys-glow);
+}
+
+/* The registry rows are dense; the join control should not shout. */
+.group-card__foot .sys-btn--sm {
+  font-size: 0.55rem;
+  letter-spacing: 0.14em;
+  padding: 0.35rem 0.7rem;
+}
+
+.group-card .sys-pair__v {
+  font-size: 0.8rem;
+}
+
+/* --- auth split layout (login) ---------------------------------------- */
+/* Wraps Person 1's .auth-form card rather than restyling it: the card keeps
+   its own look, this only puts a brand panel beside it. */
+
+.auth-split {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  align-items: center;
+  gap: 4rem;
+  max-width: 76rem;
+  margin: 0 auto;
+  min-height: calc(100vh - 12rem);
+}
+
+.auth-split .auth-form {
+  margin: 0;
+  max-width: 27.5rem;
+  justify-self: center;
+}
+
+.auth-split__brand {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding-right: 3rem;
+  min-width: 0;
+}
+
+/* Hairline seam between the two halves, like the artboard's split. */
+.auth-split__brand::after {
+  content: "";
+  position: absolute;
+  top: 5%;
+  bottom: 5%;
+  right: 0;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, var(--hair-strong), transparent);
+}
+
+.auth-split__mark {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.auth-split__sigil {
+  position: relative;
+  width: 2.2rem;
+  height: 2.2rem;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 10px var(--glow));
+}
+
+.auth-split__sigil::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(165deg, var(--ice-hot), var(--ice));
+  -webkit-mask: url("/monarch-sigil.png") center / contain no-repeat;
+  mask: url("/monarch-sigil.png") center / contain no-repeat;
+}
+
+.auth-split__wordmark {
+  font-family: var(--font-rajdhani), var(--font-sys);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--foreground);
+}
+
+.auth-split__gate {
+  display: grid;
+  place-items: center;
+  margin: -1rem 0;
+}
+
+.auth-split__gate svg {
+  width: min(100%, 21rem);
+  height: auto;
+  overflow: visible;
+}
+
+.auth-split__ring rect {
+  fill: none;
+  stroke-width: 1;
+}
+
+/* Spin about the viewBox centre, not each rect's own bounding box — with
+   fill-box the two rings drift apart instead of staying concentric. */
+.auth-split__ring {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+}
+
+.auth-split__ring--slow rect {
+  stroke: var(--frame);
+}
+
+.auth-split__ring--fast rect {
+  stroke: var(--hair-strong);
+}
+
+.auth-split__ring--slow {
+  animation: gate-spin 48s linear infinite;
+}
+
+.auth-split__ring--fast {
+  animation: gate-spin 30s linear infinite reverse;
+}
+
+.auth-split__orbit {
+  fill: none;
+  stroke: var(--hair);
+  stroke-width: 1;
+  stroke-dasharray: 3 9;
+}
+
+.auth-split__spark {
+  fill: var(--ice);
+  filter: drop-shadow(0 0 6px var(--glow));
+}
+
+@keyframes gate-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Crossed daggers at the heart of the gate. The float sits on a wrapper <g>
+   with no transform attribute: a CSS transform replaces an element's SVG
+   transform attribute, which would knock the daggers off centre. */
+.auth-split__daggers {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: dagger-float 5.5s ease-in-out infinite;
+  filter: drop-shadow(0 0 7px var(--glow));
+}
+
+/* The artwork keeps all its detail but moves into the palette's blues:
+   greyscale then sepia gives one hue to rotate, which is pushed to ice
+   blue. Light mode runs darker so it reads as ink on the pale ground. */
+.auth-split__daggers-art {
+  filter: grayscale(1) sepia(1) saturate(4) hue-rotate(165deg) brightness(0.72) contrast(1.15);
+}
+
+:root[data-theme="dark"] .auth-split__daggers-art {
+  filter: grayscale(1) sepia(1) saturate(3) hue-rotate(165deg) brightness(1.1);
+}
+
+@keyframes dagger-float {
+  0%,
+  100% {
+    transform: translateY(-5px) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(5px) rotate(1deg);
+  }
+}
+
+.auth-split__eyebrow {
+  text-align: left;
+  margin: 0 0 0.75rem;
+}
+
+.auth-split__headline {
+  font-family: var(--font-rajdhani), var(--font-sys);
+  font-size: clamp(1.6rem, 3.2vw, 2.4rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  color: var(--foreground);
+  margin-bottom: 1.1rem;
+}
+
+.auth-split__list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-width: 30rem;
+}
+
+.auth-split__list li {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.auth-split__key {
+  display: inline-block;
+  min-width: 4.75rem;
+  margin-right: 0.6rem;
+  font-family: var(--font-sys);
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ice);
+}
+
+.auth-split__key::before {
+  content: "\25a0";
+  margin-right: 0.5em;
+  font-size: 0.8em;
+}
+
+/* One column below this width: the form leads, the copy follows, and the
+   gate is dropped rather than shrunk into an illegible smudge. */
+@media (max-width: 62rem) {
+  .auth-split {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+    min-height: 0;
+  }
+
+  .auth-split__brand {
+    order: 2;
+    padding-right: 0;
+    gap: 1.5rem;
+  }
+
+  .auth-split__brand::after {
+    display: none;
+  }
+
+  .auth-split__gate {
+    display: none;
+  }
+
+  .auth-split .auth-form {
+    order: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-split__ring--slow,
+  .auth-split__ring--fast,
+  .auth-split__daggers {
+    animation: none;
+  }
+}
+
+/* --- login: the "email or nickname" field ------------------------------ */
+/* globals.css only makes email/password inputs monospace. This field is
+   type="text" (a nickname is not an email), so keep it matching the rest. */
+.auth-form input.auth-form__ident {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+/* --- feed composer: cancel as the banner's close button ---------------- */
+/* The banner keeps its centred title; equal side padding leaves room for the
+   button without pushing "New entry" off centre. */
+
+.composer-sys__banner {
+  position: relative;
+  padding-inline: 48px;
+}
+
+.composer-sys__banner .composer-sys__cancel {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 13px;
+  letter-spacing: 0;
+  line-height: 1;
+  color: var(--muted);
+  background: var(--field);
+  border: 1px solid var(--hair-strong);
+  transition: color 160ms ease, border-color 160ms ease, box-shadow 200ms ease;
+}
+
+.composer-sys__banner .composer-sys__cancel:hover {
+  color: var(--danger);
+  border-color: var(--danger);
+  box-shadow: 0 0 14px -4px var(--danger);
+}
+
+.composer-sys__banner .composer-sys__cancel:focus-visible {
+  outline: 1px solid var(--ice);
+  outline-offset: 2px;
+}
+
+/* --- feed sidebar search: name with @nickname under it ----------------- */
+
+.finder__row-name {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+/* --- feed: 2 / 3 / 4 column (masonry) views ----------------------------- */
+/* MasonryGrid.tsx sets --masonry-cols and each cell's transform; the gap here
+   must match MASONRY_GAP there. */
+
+.feed-col--grid {
+  max-width: none;
+}
+
+.masonry {
+  --masonry-gap: 18px;
+  position: relative;
+  /* Its cells are absolutely positioned, so as a flex item in the scrolling
+     column it would otherwise be allowed to shrink to nothing. */
+  flex-shrink: 0;
+}
+
+.masonry__cell {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(
+    (100% - (var(--masonry-cols, 1) - 1) * var(--masonry-gap)) / var(--masonry-cols, 1)
+  );
+}
+
+.masonry[data-placed] .masonry__cell {
+  transition: transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Narrower cards: the footer may wrap, and solo text steps down a size. */
+.masonry .post__foot {
+  flex-wrap: wrap;
+  row-gap: 10px;
+}
+
+.masonry .post__text--solo {
+  padding: 18px 20px;
+  font-size: 17px;
+}
+
+/* The layout switch shows icons, so each button is a small square target. */
+.feed-mode button {
+  display: inline-grid;
+  place-items: center;
+  padding: 5px 9px;
+}
+
+.feed-mode__icon {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+.feed-mode button.is-on .feed-mode__icon {
+  filter: drop-shadow(0 0 4px var(--glow));
+}
+
+.feed-mode button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.feed-mode button:disabled:hover {
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .masonry[data-placed] .masonry__cell {
+    transition: none;
+  }
+}
+
+/* --- feed sidebar: follower counts open the profile's lists ------------- */
+
+a.me-card__stat {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+a.me-card__stat b,
+a.me-card__stat span {
+  transition: color 160ms ease, text-shadow 200ms ease;
+}
+
+a.me-card__stat:hover b {
+  text-shadow: 0 0 22px var(--glow);
+}
+
+a.me-card__stat:hover span {
+  color: var(--ice-hot);
+}
+
+a.me-card__stat:focus-visible {
+  outline: 1px solid var(--ice);
+  outline-offset: 4px;
+}
+
+/* --- composer: search while picking private readers -------------------- */
+
+.composer-sys__find {
+  font: inherit;
+  font-size: 13px;
+  color: var(--foreground);
+  background: var(--field);
+  border: 1px solid var(--hair-strong);
+  border-radius: 0;
+  padding: 9px 11px;
+  outline: none;
+  transition: border-color 160ms ease, box-shadow 200ms ease;
+}
+
+.composer-sys__find::placeholder {
+  color: currentColor;
+  opacity: 0.35;
+}
+
+.composer-sys__find:focus {
+  border-color: var(--ice);
+  box-shadow: 0 0 0 1px var(--ice), 0 0 26px -6px var(--glow);
+}
+
+.composer-sys__reader-name {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+/* --- post card: delete, for the author only ----------------------------- */
+
+.post__delete {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--hair-strong);
+  padding: 8px 11px;
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease, box-shadow 200ms ease;
+}
+
+.post__delete:hover:not(:disabled) {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.post__delete--yes {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.post__delete--yes:hover:not(:disabled) {
+  box-shadow: 0 0 16px -6px var(--danger);
+}
+
+/* "Keep" backs out of a delete, so it answers in the safe colour. */
+.post__delete--keep:hover:not(:disabled) {
+  color: var(--success);
+  border-color: var(--success-line);
+  background: var(--success-wash);
+}
+
+.post__delete:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+.post__delete-ask {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--danger);
+}
+
+.post__delete-error {
+  flex-basis: 100%;
+  margin: 0;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--danger);
+}
+
+/* --- nav: notifications bell -------------------------------------------- */
+
+.nav__alerts-bell {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+/* Delete sits in the card's upper-right corner beside the privacy badge,
+   and both share one height so they line up exactly. (Stretching the button
+   to the badge does not work: a flex item's width is settled before its
+   height stretches, so it came out a pixel narrower than tall.) */
+.post__corner {
+  --post-corner-h: 22px;
+  margin-left: auto;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.post__corner > .post__privacy {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  height: var(--post-corner-h);
+}
+
+.post__corner:empty {
+  display: none;
+}
+
+.post__trash {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--post-corner-h);
+  height: var(--post-corner-h);
+  padding: 0;
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--hair-strong);
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease, box-shadow 200ms ease;
+}
+
+.post__trash svg {
+  display: block;
+  width: 12px;
+  height: 12px;
+}
+
+.post__trash:hover:not(:disabled),
+.post__trash.is-armed {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.post__trash.is-armed {
+  box-shadow: 0 0 14px -6px var(--danger);
+}
+
+.post__trash:focus-visible {
+  outline: 1px solid var(--ice);
+  outline-offset: 2px;
+}
+
+.post__confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--hair);
+  background: color-mix(in srgb, var(--danger) 7%, transparent);
+}
+
+.post__confirm .post__delete-ask {
+  margin-right: auto;
+}
+
+/* --- live alerts: bell ring, badge pop, arriving items, message entries --- */
+
+@keyframes bell-ring {
+  0%, 100% { transform: rotate(0); }
+  15% { transform: rotate(16deg); }
+  30% { transform: rotate(-13deg); }
+  45% { transform: rotate(9deg); }
+  60% { transform: rotate(-6deg); }
+  75% { transform: rotate(3deg); }
+}
+
+@keyframes alert-pop {
+  0% { transform: scale(0.4); opacity: 0; }
+  60% { transform: scale(1.25); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+@keyframes alert-arrive {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes alert-flash {
+  from { box-shadow: inset 0 0 0 1px var(--ice), 0 0 24px -6px var(--glow); }
+  to { box-shadow: inset 0 0 0 1px transparent, 0 0 0 0 transparent; }
+}
+
+.nav__alerts-bell.is-ringing {
+  transform-origin: 50% 1.5px;
+  animation: bell-ring 900ms ease-in-out;
+}
+
+.nav__alerts-count.is-popping {
+  animation: alert-pop 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.alert.is-fresh,
+.req.is-fresh,
+.rail__row--fresh {
+  animation:
+    alert-arrive 360ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    alert-flash 1600ms ease-out;
+}
+
+.rail__row--fresh .rail__badge {
+  animation: alert-pop 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Sits after the head's divider line (the line is the head's ::after). */
+.alerts__mark {
+  order: 1;
+  flex-shrink: 0;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 9px;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ice);
+  background: none;
+  border: 1px solid var(--hair-strong);
+  padding: 4px 7px;
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease;
+}
+
+.alerts__mark:hover:not(:disabled) {
+  color: var(--ice-hot);
+  border-color: var(--ice);
+}
+
+.alerts__mark:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.alert__link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.alert__link:hover {
+  color: var(--ice-hot);
+}
+
+.alerts__group {
+  margin: 2px 0 -4px;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Messages look unlike notifications: a brighter edge, a speech-bubble
+   mark, and the whole entry is a link into the conversation. */
+.alert--message {
+  background: var(--btn);
+  border-left: 2px solid var(--ice-hot);
+}
+
+.alert__message {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.alert--message .alert__kind {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ice-hot);
+}
+
+.alert__glyph {
+  flex-shrink: 0;
+  width: 11px;
+  height: 11px;
+}
+
+.alert--message .alert__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--foreground);
+}
+
+.alert__message:hover .alert__text {
+  color: var(--ice-hot);
+}
+
+.alert__count {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav__alerts-bell.is-ringing,
+  .nav__alerts-count.is-popping,
+  .alert.is-fresh,
+  .req.is-fresh,
+  .rail__row--fresh,
+  .rail__row--fresh .rail__badge {
+    animation: none;
+  }
+}
+
+/* --- three-column shell on narrow screens ------------------------------- */
+/* globals.css stacks .feed-shell into one column at 900px, but its later
+   1200px rule for .feed-shell--rail (two columns) wins the cascade, so the
+   feed and groups pages never stacked: on a phone the middle column was
+   squeezed beside a 322px sidebar. */
+@media (max-width: 900px) {
+  .feed-shell--rail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Long names in the rail's rows end with an ellipsis instead of spilling
+   past the row. */
+.rail__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- groups page inside the feed's three-column shell ------------------- */
+/* The registry fills the middle column the same way the feed does, instead of
+   its standalone 46rem cap. */
+.feed-col > .groups {
+  width: 100%;
+  max-width: none;
+}
+
+/* --- sidebar "you" card: @nickname under the name, like the nav ------- */
+
+.me-card__handle {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+}
+
+/* --- follow: remove a follower (shown when you follow each other) ------- */
+
+.follow-button__btn--remove {
+  color: var(--muted);
+  background: none;
+  border-color: var(--hair-strong);
+  box-shadow: none;
+  text-shadow: none;
+}
+
+.follow-button__btn--remove:hover:not(:disabled) {
+  color: var(--danger);
+  border-color: var(--danger-line);
+  background: var(--danger-wash);
+  box-shadow: none;
+}
+
+/* Unfollow and Remove follower ask first: the question takes the buttons'
+   place and a row of its own. */
+.follow-button__confirm {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--danger-line);
+  background: color-mix(in srgb, var(--danger) 7%, transparent);
+}
+
+.follow-button__confirm .post__delete-ask {
+  margin-right: auto;
+}
+
+/* The two answers stay side by side; on a narrow screen they wrap together,
+   under the question, rather than leaving Keep alone on a line. */
+.follow-button__confirm-actions,
+.alerts__confirm-actions,
+.notes-confirm__actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* --- comment drawer outside the feed (profile and group pages) ----------- */
+/* The feed pins the drawer to its own pane; these pages have none, so it is
+   pinned to the window, just below the nav, above the page content. */
+
+.drawer__scrim--fixed {
+  position: fixed;
+  inset: var(--nav-h) 0 0 0;
+  z-index: 44;
+}
+
+.drawer--fixed {
+  position: fixed;
+  top: var(--nav-h);
+  z-index: 45;
+}
+
+/* --- profile: Unfollow / Remove on your own connection lists ----------- */
+/* The row is the card here (same look as .profile__list .user-row) because the
+   action button can't sit inside the link. */
+
+.profile__conn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--win);
+  border: 1px solid var(--hair);
+  transition: border-color 160ms ease, box-shadow 200ms ease;
+}
+
+.profile__conn:hover {
+  border-color: var(--ice);
+  box-shadow: 0 0 24px -12px var(--glow);
+}
+
+.profile__conn-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.profile__conn .user-row__avatar {
+  width: 38px;
+  height: 38px;
+  font-size: 15px;
+}
+
+.profile__conn .user-row__ref {
+  margin-left: 0;
+}
+
+.profile__conn-action {
+  flex-shrink: 0;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--hair-strong);
+  padding: 6px 10px;
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
+}
+
+.profile__conn-action:hover {
+  color: var(--danger);
+  border-color: var(--danger-line);
+  background: var(--danger-wash);
+}
+
+.profile__conn-confirm {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+}
+
+.profile__conn-confirm .post__delete {
+  padding: 5px 8px;
+}
+
+/* --- comments: delete, for the author only -------------------------------- */
+
+/* Reuses the post trash button; it lives outside a post's corner, so it sets
+   the size variable itself, and sits at the row's right edge. */
+.comment-delete__trash {
+  --post-corner-h: 22px;
+  margin-left: auto;
+  align-self: flex-start;
+}
+
+.comment-delete__confirm {
+  margin-left: auto;
+  align-self: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+}
+
+.comment-delete__confirm .post__delete {
+  padding: 5px 8px;
+}
+
+/* --- posts: friends visibility ------------------------------------------- */
+
+/* Four options now (public, followers, friends, private), one row. */
+.composer-sys__vis {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+/* Between followers (outlined) and private (filled) in weight: outlined in
+   the brighter ice, with a double edge for "both directions". */
+.post__privacy--friends {
+  color: var(--ice-hot);
+  border-color: var(--ice);
+  box-shadow: inset 0 0 0 1px var(--ice), 0 0 18px -8px var(--glow);
+}
+
+/* --- posts: categories ------------------------------------------------ */
+
+/* The tag takes the right end of the footer, opposite the comments button. */
+.post__category {
+  margin-left: auto;
+}
+
+.feed__categories {
+  margin-top: -6px;
+}
+
+/* --- register: avatar picker + field errors --------------------------- */
+
+.sys-avatar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+/* Round to match Avatar.tsx everywhere else in the app; the system look
+   comes from the ring and glow rather than from a square. */
+.sys-avatar__disc {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 4.25rem;
+  height: 4.25rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid var(--frame);
+  background: var(--field);
+  box-shadow: var(--sys-glow), inset 0 0 18px -10px var(--glow);
+  overflow: hidden;
+}
+
+.sys-avatar__disc img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sys-avatar__initials {
+  font-family: var(--font-rajdhani), var(--font-sys);
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ice-hot);
+  text-shadow: var(--sys-glow-text);
+}
+
+.sys-avatar__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+/* The register form's avatar row. It borrows .auth-form__panel's frame,
+   padding and entrance, but lays the disc and its controls side by side. */
+.auth-form__panel.sys-avatar-field {
+  flex-direction: row;
+  align-items: center;
+  gap: 1rem;
+}
+
+.sys-avatar-field .sys-avatar__controls {
+  flex: 1;
+}
+
+/* A label styled as the button, with the real input hidden inside it —
+   the native "Choose File" control cannot be themed directly. The .auth-form
+   prefix outranks ".auth-form label", which would otherwise stack the label
+   as a column like a field caption. */
+.sys-avatar__pick,
+.auth-form label.sys-avatar__pick {
+  position: relative;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  cursor: pointer;
+}
+
+/* Narrow screens: the disc sits above full-width controls, centred, so the
+   button never runs into the panel's edge. */
+@media (max-width: 480px) {
+  .auth-form__panel.sys-avatar-field {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .sys-avatar-field .sys-avatar__controls {
+    justify-content: center;
+    width: 100%;
+  }
+}
+
+.sys-avatar__pick input[type="file"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sys-avatar__pick:focus-within {
+  border-color: var(--frame);
+  box-shadow: var(--sys-glow);
+}
+
+.sys-avatar__hint {
+  flex-basis: 100%;
+  font-family: var(--font-sys);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.sys-field-error {
+  display: block;
+  margin-top: 0.35rem;
+  font-family: var(--font-sys);
+  font-size: 0.64rem;
+  letter-spacing: 0.04em;
+  color: var(--danger);
+  text-transform: none;
+}
+
+.sys-field-error::before {
+  content: "! ";
+  font-weight: 700;
+}
+
+/* The register form is taller and wider than the login card, so it gets
+   more of the split and aligns to the top instead of centring. */
+/* Register is a taller form, so it only needs a wider column — it centres
+   vertically like the login screen rather than hanging from the top. */
+.auth-split--register {
+  grid-template-columns: 1fr 0.95fr;
+}
+
+.auth-split--register .auth-form {
+  max-width: 33rem;
+}
+
+@media (max-width: 62rem) {
+  .auth-split--register {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Live password requirements. Colour is backed by the tick glyph so the
+   met/unmet state does not rely on colour alone. */
+.sys-pwreq {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.9rem;
+  margin-top: 0.45rem;
+}
+
+.sys-pwreq li {
+  font-family: var(--font-sys);
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  text-transform: none;
+}
+
+.sys-pwreq li::before {
+  content: "\25a1";
+  margin-right: 0.45em;
+}
+
+.sys-pwreq li.is-met {
+  color: var(--ice);
+}
+
+.sys-pwreq li.is-met::before {
+  content: "\2713";
+}
+
+.sys-pwreq li.is-taken {
+  color: var(--danger);
+}
+
+.sys-pwreq li.is-taken::before {
+  content: "\2715";
+}
+
+/* Destructive actions sit below a rule, away from Save. */
+.group__danger {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  align-items: flex-start;
+  margin-top: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--hair);
+}
+
+.sys-btn--danger {
+  color: var(--danger);
+  border-color: var(--danger-line);
+}
+
+/* --- messages: split view (sidebar + conversation) -------------------- */
+
+.chat {
+  display: grid;
+  grid-template-columns: 19rem 1fr;
+  height: calc(100dvh - 9rem);
+  min-height: 28rem;
+  max-width: 76rem;
+  margin: 0 auto;
+  border: 1px solid var(--frame);
+  background: var(--win);
+  box-shadow: var(--sys-glow);
+}
+
+.chat__sidebar {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--hair);
+  background: var(--panel);
+}
+
+.chat__side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 1rem 1rem 0.75rem;
+  border-bottom: 1px solid var(--hair);
+}
+
+.chat__title {
+  font-family: var(--font-rajdhani), var(--font-sys);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--ice-hot);
+  text-shadow: var(--sys-glow-text);
+}
+
+.chat__find {
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--hair);
+}
+
+.chat__list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.25rem 0.5rem 1rem;
+}
+
+.chat__section {
+  font-family: var(--font-sys);
+  font-size: 0.6rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ice);
+  padding: 1rem 0.5rem 0.4rem;
+}
+
+.chat__section::before {
+  content: "\25a0";
+  margin-right: 0.6em;
+  font-size: 0.8em;
+}
+
+.chat__contact {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  padding: 0.55rem 0.6rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--foreground);
+  text-align: left;
+  cursor: pointer;
+}
+
+.chat__contact:hover {
+  border-color: var(--hair);
+  background: var(--btn);
+}
+
+.chat__contact--active {
+  border-color: var(--frame);
+  background: var(--btn-hot);
+  box-shadow: inset 2px 0 0 var(--ice);
+}
+
+.chat__avatar {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.chat__avatar .user-row__avatar {
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 1px solid var(--hair-strong);
+}
+
+.chat__avatar--group {
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 1px solid var(--frame);
+  color: var(--ice-hot);
+  font-family: var(--font-sys);
+  font-size: 1rem;
+  background: var(--btn);
+}
+
+.chat__dot {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  border: 2px solid var(--background);
+  background: var(--muted);
+}
+
+.chat__dot--on {
+  background: var(--sys-success);
+  box-shadow: 0 0 6px var(--sys-success);
+}
+
+.chat__cbody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.chat__cname {
+  font-size: 0.88rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chat__cpreview {
+  font-size: 0.75rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chat__cside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.3rem;
+  flex-shrink: 0;
+}
+
+.chat__ctime {
+  font-family: var(--font-sys);
+  font-size: 0.58rem;
+  color: var(--muted);
+}
+
+.chat__unread {
+  min-width: 1.2rem;
+  padding: 0.05rem 0.35rem;
+  border: 1px solid var(--frame);
+  background: var(--btn-hot);
+  color: var(--ice-hot);
+  font-family: var(--font-sys);
+  font-size: 0.6rem;
+  text-align: center;
+  box-shadow: var(--sys-glow);
+}
+
+.chat__side-empty {
+  font-size: 0.78rem;
+  color: var(--muted);
+  padding: 0.25rem 0.6rem 0.5rem;
+}
+
+.chat__main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.chat__placeholder {
+  margin: auto;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.chat__header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.8rem 1.1rem;
+  border-bottom: 1px solid var(--hair);
+  background: linear-gradient(180deg, var(--panel), transparent);
+}
+
+.chat__back {
+  display: none;
+}
+
+.chat__peer {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+  color: var(--foreground);
+}
+
+.chat__peer:hover .chat__peer-name {
+  color: var(--ice-hot);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.chat__peer-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.chat__peer-name {
+  font-family: var(--font-rajdhani), var(--font-sys);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chat__peer-sub {
+  font-family: var(--font-sys);
+  font-size: 0.58rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.chat__peer-sub--on {
+  color: var(--sys-success);
+}
+
+.chat__messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.chat__loading {
+  text-align: center;
+  font-family: var(--font-sys);
+  font-size: 0.62rem;
+  color: var(--muted);
+}
+
+.chat__day {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.75rem 0 0.35rem;
+  font-family: var(--font-sys);
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ice);
+}
+
+.chat__day::before,
+.chat__day::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--hair);
+}
+
+.msg {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.msg--mine {
+  justify-content: flex-end;
+}
+
+.msg__avatar .user-row__avatar {
+  width: 1.7rem;
+  height: 1.7rem;
+  font-size: 0.7rem;
+}
+
+.msg__col {
+  display: flex;
+  flex-direction: column;
+  max-width: min(72%, 36rem);
+  min-width: 0;
+}
+
+.msg--mine .msg__col {
+  align-items: flex-end;
+}
+
+.msg__bubble {
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--hair-strong);
+  background: var(--field);
+}
+
+.msg--mine .msg__bubble {
+  border-color: var(--frame);
+  background: var(--btn-hot);
+  box-shadow: var(--sys-glow);
+}
+
+.msg--pending .msg__bubble {
+  opacity: 0.6;
+}
+
+.msg--failed .msg__bubble {
+  border-color: var(--danger-line);
+  box-shadow: none;
+}
+
+.msg__sender {
+  display: block;
+  font-family: var(--font-sys);
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ice);
+  margin-bottom: 0.2rem;
+}
+
+.msg__text {
+  font-size: 0.88rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.msg__meta {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.2rem;
+  padding: 0 0.2rem;
+  font-family: var(--font-sys);
+  font-size: 0.58rem;
+  color: var(--muted);
+}
+
+.msg__seen {
+  color: var(--ice);
+}
+
+.msg__failed {
+  color: var(--danger);
+}
+
+.chat__typing {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 1.4rem;
+  padding: 0 1.2rem 0.4rem;
+  font-family: var(--font-sys);
+  font-size: 0.64rem;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.chat__typing-dots {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.chat__typing-dots span {
+  width: 5px;
+  height: 5px;
+  background: var(--ice);
+  box-shadow: 0 0 4px var(--glow);
+  animation: chat-typing 1.2s ease infinite;
+}
+
+.chat__typing-dots span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.chat__typing-dots span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes chat-typing {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+.chat__composer {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--hair);
+}
+
+.chat__composer .sys-input {
+  flex: 1;
+}
+
+.chat__notice {
+  margin: auto;
+  max-width: 24rem;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* The shared emoji picker, restyled in the chat only. */
+.chat__composer .emoji-picker {
+  position: relative;
+}
+
+.chat__composer .emoji-picker__toggle {
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 1px solid var(--hair-strong);
+  background: var(--btn);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.chat__composer .emoji-picker__toggle:hover {
+  border-color: var(--frame);
+  box-shadow: var(--sys-glow);
+}
+
+.chat__composer .emoji-picker__grid {
+  position: absolute;
+  bottom: 3rem;
+  left: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 2px;
+  width: 17rem;
+  padding: 0.5rem;
+  border: 1px solid var(--frame);
+  background: var(--win);
+  box-shadow: var(--sys-glow);
+}
+
+.chat__composer .emoji-picker__option {
+  border: 0;
+  background: transparent;
+  font-size: 1.1rem;
+  padding: 0.2rem;
+  cursor: pointer;
+}
+
+.chat__composer .emoji-picker__option:hover {
+  background: var(--btn-hot);
+}
+
+@media (max-width: 48rem) {
+  .chat {
+    grid-template-columns: 1fr;
+    height: calc(100dvh - 7rem);
+  }
+
+  .chat__sidebar {
+    display: none;
+    border-right: 0;
+  }
+
+  .chat--list .chat__sidebar {
+    display: flex;
+  }
+
+  .chat--list .chat__main {
+    display: none;
+  }
+
+  .chat__back {
+    display: inline-block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat__typing-dots span {
+    animation: none;
+  }
+}
+
+/* === notifications ======================================================= */
+/* The bell is an icon with the unread count on its corner; notifications say
+   who did what (avatar + kind icon + sentence) in the bell, in the live
+   banners and on the notifications page. */
+
+/* --- nav: icon-only bell ------------------------------------------------- */
+
+.nav__bell {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.nav__bell-mark {
+  width: 32px;
+  height: 32px;
+  color: var(--ice);
+  transition: color 160ms ease, border-color 160ms ease, box-shadow 200ms ease;
+}
+
+.nav__bell:hover .nav__bell-mark,
+.nav__bell[aria-expanded="true"] .nav__bell-mark,
+.nav__bell.is-active .nav__bell-mark {
+  color: var(--ice-hot);
+  border-color: var(--ice);
+  box-shadow: 0 0 18px -6px var(--glow), inset 0 0 12px -6px var(--glow);
+}
+
+.nav__bell .nav__alerts-bell {
+  width: 16px;
+  height: 16px;
+}
+
+.nav__bell:focus-visible {
+  outline: none;
+}
+
+.nav__bell:focus-visible .nav__bell-mark {
+  outline: 1px solid var(--ice);
+  outline-offset: 2px;
+}
+
+.nav__bell-badge {
+  position: absolute;
+  top: -7px;
+  right: -9px;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+  text-shadow: none;
+  pointer-events: none;
+  box-shadow: 0 0 0 2px var(--bg), 0 0 14px -2px var(--glow);
+}
+
+/* --- shared pieces: avatar with kind icon, sentence, actions ------------- */
+
+.note-avatar {
+  position: relative;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+}
+
+.note-avatar__img {
+  width: 36px;
+  height: 36px;
+  font-size: 14px;
+}
+
+.note-avatar__img--system {
+  color: var(--ice);
+}
+
+.note-avatar__bell {
+  width: 16px;
+  height: 16px;
+}
+
+.note-avatar__kind {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  color: var(--ice-hot);
+  background: var(--bg);
+  border: 1px solid var(--ice);
+  box-shadow: 0 0 10px -3px var(--glow);
+}
+
+.note-avatar__kind svg {
+  width: 10px;
+  height: 10px;
+}
+
+.note-avatar--accepted .note-avatar__kind {
+  color: var(--success);
+  border-color: var(--success-line);
+  box-shadow: none;
+}
+
+.note-avatar--event .note-avatar__kind {
+  color: var(--sys-gold);
+  border-color: var(--sys-gold-line);
+  box-shadow: none;
+}
+
+.note-avatar--dislike .note-avatar__kind {
+  color: var(--danger);
+  border-color: var(--danger-line);
+  box-shadow: none;
+}
+
+.note-text__actor {
+  font-weight: 600;
+  color: var(--ice-hot);
+}
+
+.note-text__target {
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+/* The sentence's link covers its whole card, so the card opens on a click
+   anywhere; the controls on the card sit above it. */
+.note__link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.note__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.note__link:focus-visible {
+  outline: none;
+}
+
+.note:has(.note__link:focus-visible),
+.note-row:has(.note__link:focus-visible) {
+  outline: 1px solid var(--ice);
+  outline-offset: 2px;
+}
+
+.note-actions {
+  position: relative;
+  z-index: 1;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.note-actions__error {
+  flex-basis: 100%;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--danger);
+}
+
+/* --- bell list ------------------------------------------------------------ */
+
+.alerts--rich {
+  /* Above the fixed comment drawer (44/45), below the live banners (60). */
+  z-index: 50;
+  width: 380px;
+  /* Solid, so the page underneath never shows through the list. */
+  background: linear-gradient(var(--navbar), var(--navbar)), var(--bg);
+  font-family: var(--font-geist-sans), sans-serif;
+  font-weight: 400;
+}
+
+/* The list lives inside the nav, whose plain-button reset
+   (.nav__links button: no border, no padding, inherited font) would strip
+   these buttons back to bare text. */
+.nav__links .alerts .alert__actions .btn-ice,
+.nav__links .alerts .alert__actions .btn-ghost {
+  font-family: var(--font-rajdhani), var(--font-geist-sans), sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  padding: 6px 11px;
+  border-width: 1px;
+  border-style: solid;
+  text-shadow: none;
+}
+
+.nav__links .alerts .alert__actions .btn-ice:hover:not(:disabled) {
+  color: var(--success);
+}
+
+.nav__links .alerts .alert__actions .btn-ghost:hover:not(:disabled) {
+  color: var(--danger);
+}
+
+.nav__links .alerts__mark {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 9px;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  padding: 4px 7px;
+  border: 1px solid var(--hair-strong);
+  text-shadow: none;
+}
+
+.nav__links .alerts__mark:hover:not(:disabled) {
+  border-color: var(--ice);
+}
+
+.nav__links .alerts__all {
+  font-family: var(--font-rajdhani), var(--font-geist-sans), sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 11px 14px;
+  border: 1px solid var(--hair);
+  color: var(--ice);
+}
+
+.nav__links .alerts__all:hover,
+.nav__links .alerts__all:focus-visible {
+  color: var(--ice-hot);
+  border-color: var(--ice);
+  text-shadow: none;
+}
+
+.nav__links .alerts .note__text {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.nav__links .alerts .note__link:hover {
+  color: var(--ice-hot);
+  text-shadow: none;
+}
+
+.alert.note {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0 12px;
+}
+
+.note__body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.note__text {
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.note__link:hover {
+  color: var(--ice-hot);
+}
+
+.alert--read .note__text {
+  color: var(--muted);
+}
+
+.note__detail {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--ice);
+}
+
+.note__meta {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.note .note-actions {
+  margin-top: 4px;
+}
+
+.note__dot {
+  width: 7px;
+  height: 7px;
+  margin-top: 6px;
+  background: var(--ice);
+  box-shadow: 0 0 10px var(--glow);
+}
+
+.alerts__all {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 11px 14px;
+  border: 1px solid var(--hair);
+  font-family: var(--font-rajdhani), var(--font-geist-sans), sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ice);
+  text-decoration: none;
+  transition: color 160ms ease, border-color 160ms ease, background 160ms ease, box-shadow 200ms ease;
+}
+
+.alerts__all:hover,
+.alerts__all:focus-visible {
+  color: var(--ice-hot);
+  border-color: var(--ice);
+  background: var(--btn);
+  box-shadow: 0 0 22px -10px var(--glow);
+  outline: none;
+}
+
+.alerts__all-more {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 9px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+
+.alerts__all-arrow {
+  margin-left: auto;
+  transition: transform 160ms ease;
+}
+
+.alerts__all:hover .alerts__all-arrow {
+  transform: translateX(3px);
+}
+
+/* --- bell: clear all ------------------------------------------------------- */
+
+/* "All notifications" and "Clear all" share the foot of the list. */
+.alerts__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.alerts__foot .alerts__all {
+  margin-top: 0;
+}
+
+/* Doubled up with .nav__links, whose plain-button reset would otherwise
+   strip it back to bare text. */
+.nav__links .alerts__clear {
+  margin-left: auto;
+  padding: 0 14px;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--hair);
+  transition: color 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+
+.nav__links .alerts__clear:hover:not(:disabled),
+.nav__links .alerts__clear:focus-visible,
+.nav__links .alerts__clear.is-armed {
+  color: var(--danger);
+  border-color: var(--danger-line);
+  background: var(--danger-wash);
+  text-shadow: none;
+  outline: none;
+}
+
+.nav__links .alerts__clear:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+/* The question, between the list and its foot. */
+.alerts__confirm {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--danger-line);
+}
+
+.alerts .post__delete {
+  padding: 6px 10px;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border: 1px solid var(--hair-strong);
+}
+
+.alerts .post__delete--yes {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.alerts .post__delete:hover {
+  text-shadow: none;
+}
+
+/* The notifications page's own "Clear all", beside "Mark all as read". */
+.alerts__mark--danger:hover:not(:disabled),
+.alerts__mark--danger:focus-visible,
+.alerts__mark--danger.is-armed {
+  color: var(--danger);
+  border-color: var(--danger-line);
+  outline: none;
+}
+
+/* --- live banners --------------------------------------------------------- */
+
+@keyframes toast-enter {
+  from { opacity: 0; transform: translateY(-14px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Keep the duration in step with LEAVE_MS in lib/toasts.ts. The slot folds
+   its height away as the card slides out, so the cards below move up
+   smoothly instead of jumping. */
+@keyframes toast-leave {
+  from { opacity: 1; transform: none; grid-template-rows: 1fr; margin-bottom: 10px; }
+  to { opacity: 0; transform: translateX(44px); grid-template-rows: 0fr; margin-bottom: 0; }
+}
+
+.toasts {
+  position: fixed;
+  top: calc(var(--nav-h) + 12px);
+  right: 18px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  width: min(360px, calc(100vw - 32px));
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.toasts__bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 8px;
+  animation: alert-arrive 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.toasts__clear,
+.toasts__more {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+  background: linear-gradient(var(--navbar), var(--navbar)), var(--bg);
+  border: 1px solid var(--hair-strong);
+  padding: 5px 9px;
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease;
+}
+
+.toasts__clear:hover,
+.toasts__more:hover {
+  color: var(--ice-hot);
+  border-color: var(--ice);
+}
+
+.toasts__more {
+  align-self: flex-end;
+}
+
+.toasts__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.toast-slot {
+  display: grid;
+  grid-template-rows: 1fr;
+  margin-bottom: 10px;
+  animation: toast-enter 420ms cubic-bezier(0.16, 0.9, 0.24, 1) both;
+}
+
+.toast-slot.is-leaving {
+  pointer-events: none;
+  animation: toast-leave 240ms ease-in forwards;
+}
+
+/* The row can only fold to nothing if its item has no padding or border of
+   its own, so the card sits inside this plain wrapper. */
+.toast-slot__clip {
+  min-height: 0;
+}
+
+.toast-slot.is-leaving .toast-slot__clip {
+  overflow: hidden;
+}
+
+.toast {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 11px 13px 13px;
+  color: var(--foreground);
+  /* Solid: a banner has to read cleanly over whatever is under it. */
+  background: linear-gradient(var(--navbar), var(--navbar)), var(--bg);
+  border: 1px solid var(--frame);
+  box-shadow: 0 0 0 1px var(--hair), 0 18px 40px -22px rgba(0, 0, 0, 0.7), 0 0 36px -14px var(--glow);
+}
+
+/* The lit top edge and the corner bracket every system window carries. */
+.toast::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--ice), transparent);
+  pointer-events: none;
+}
+
+.toast::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  width: 10px;
+  height: 10px;
+  border-top: 2px solid var(--ice-hot);
+  border-left: 2px solid var(--ice-hot);
+  pointer-events: none;
+}
+
+.toast--message {
+  border-left: 2px solid var(--ice-hot);
+}
+
+.toast__head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ice);
+}
+
+.toast__glyph {
+  flex-shrink: 0;
+  width: 11px;
+  height: 11px;
+}
+
+.toast__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.toast__time {
+  color: var(--muted);
+  letter-spacing: 0.14em;
+}
+
+.toast__close {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin: -4px -6px -4px 0;
+  padding: 0;
+  color: var(--muted);
+  background: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease;
+}
+
+.toast__close svg {
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.toast__close:hover,
+.toast__close:focus-visible {
+  color: var(--ice-hot);
+  border-color: var(--hair-strong);
+  outline: none;
+}
+
+.toast__body {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.toast__body:focus-visible {
+  outline: 1px solid var(--ice);
+  outline-offset: 3px;
+}
+
+.toast__text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.toast__body:hover .toast__text {
+  color: var(--ice-hot);
+}
+
+.toast__preview {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.toast__detail {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Lined up under the sentence, past the avatar. */
+.toast .note-actions {
+  padding-left: 49px;
+}
+
+/* --- notifications page ----------------------------------------------------- */
+
+.notes-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--hair);
+  background: var(--panel);
+}
+
+.notes-tools__count {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.notes-tools__filters {
+  margin-left: auto;
+}
+
+.notes-tools__n {
+  margin-left: 7px;
+  padding: 1px 5px;
+  border: 1px solid var(--hair);
+  letter-spacing: 0.06em;
+}
+
+.sys-chip.is-active .notes-tools__n {
+  border-color: var(--frame);
+}
+
+/* Themed checkbox: the real input stays on top (invisible) so clicks,
+   keyboard and screen readers all work as normal. */
+.sys-check {
+  position: relative;
+  z-index: 1;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+.sys-check input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.sys-check__box {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  background: var(--field);
+  border: 1px solid var(--hair-strong);
+  pointer-events: none;
+  transition: border-color 140ms ease, background 140ms ease, box-shadow 200ms ease;
+}
+
+.sys-check__box::after {
+  content: "";
+  width: 8px;
+  height: 4px;
+  border-left: 1.5px solid var(--ice-hot);
+  border-bottom: 1.5px solid var(--ice-hot);
+  transform: translateY(-1px) rotate(-45deg) scale(0);
+  transition: transform 140ms ease;
+}
+
+.sys-check input:hover + .sys-check__box {
+  border-color: var(--ice);
+}
+
+.sys-check input:checked + .sys-check__box,
+.sys-check input:indeterminate + .sys-check__box {
+  border-color: var(--ice);
+  background: var(--btn);
+  box-shadow: 0 0 14px -6px var(--glow);
+}
+
+.sys-check input:checked + .sys-check__box::after {
+  transform: translateY(-1px) rotate(-45deg) scale(1);
+}
+
+.sys-check input:indeterminate + .sys-check__box::after {
+  height: 0;
+  border-left: 0;
+  transform: none;
+}
+
+.sys-check input:focus-visible + .sys-check__box {
+  outline: 1px solid var(--ice);
+  outline-offset: 2px;
+}
+
+.sys-check input:disabled {
+  cursor: default;
+}
+
+.sys-check input:disabled + .sys-check__box {
+  opacity: 0.4;
+}
+
+.notes-menu {
+  position: relative;
+}
+
+.notes-menu__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ice-hot);
+  background: var(--btn);
+  border: 1px solid var(--hair-strong);
+  padding: 7px 10px 7px 12px;
+  cursor: pointer;
+  transition: border-color 160ms ease, box-shadow 200ms ease;
+}
+
+.notes-menu__btn svg {
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 160ms ease;
+}
+
+.notes-menu__btn[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.notes-menu__btn:hover:not(:disabled),
+.notes-menu__btn[aria-expanded="true"] {
+  border-color: var(--ice);
+  box-shadow: 0 0 18px -8px var(--glow);
+}
+
+.notes-menu__btn:focus-visible {
+  outline: 1px solid var(--ice);
+  outline-offset: 2px;
+}
+
+.notes-menu__btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.notes-menu__list {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  min-width: 200px;
+  padding: 5px;
+  background: linear-gradient(var(--navbar), var(--navbar)), var(--bg);
+  border: 1px solid var(--frame);
+  box-shadow: 0 0 0 1px var(--hair), 0 0 34px -10px var(--glow);
+  animation: feed-unfold 220ms cubic-bezier(0.16, 0.9, 0.24, 1) both;
+}
+
+.notes-menu__list button {
+  text-align: left;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--foreground);
+  background: none;
+  border: 0;
+  border-left: 2px solid transparent;
+  padding: 10px 12px;
+  cursor: pointer;
+}
+
+.notes-menu__list button:hover:not(:disabled),
+.notes-menu__list button:focus-visible {
+  color: var(--ice-hot);
+  background: var(--btn);
+  border-left-color: var(--ice);
+  outline: none;
+}
+
+.notes-menu__list button.is-danger {
+  color: var(--danger);
+}
+
+.notes-menu__list button.is-danger:hover:not(:disabled),
+.notes-menu__list button.is-danger:focus-visible {
+  color: var(--danger);
+  background: var(--danger-wash);
+  border-left-color: var(--danger);
+}
+
+.notes-menu__list button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.notes-confirm {
+  border: 1px solid var(--danger-line);
+}
+
+.notes-days {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.notes-day {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.notes-day__head {
+  display: flex;
+  align-items: center;
+}
+
+.notes-day__n {
+  margin-left: auto;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+}
+
+.notes-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.note-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0 16px;
+  padding: 14px 16px;
+  background: var(--panel);
+  border: 1px solid var(--hair);
+  transition: border-color 160ms ease, background 160ms ease, box-shadow 200ms ease;
+}
+
+.note-row:hover {
+  border-color: var(--hair-strong);
+}
+
+.note-row.is-unread {
+  padding-left: 15px;
+  background: var(--btn);
+  border-left: 2px solid var(--ice);
+}
+
+.note-row.is-picked {
+  border-color: var(--frame);
+  box-shadow: inset 0 0 0 1px var(--frame), 0 0 26px -14px var(--glow);
+}
+
+.note-row.is-unread.is-picked {
+  border-left-color: var(--ice-hot);
+}
+
+.note-row__check {
+  margin-top: 9px;
+}
+
+.note-row__body {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.note-row__text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+}
+
+.note-row__text.note__link:hover {
+  color: var(--ice-hot);
+}
+
+.note-row.is-read .note-row__text {
+  color: var(--muted);
+}
+
+.note-row.is-read .note-text__actor,
+.alert--read .note-text__actor {
+  color: var(--foreground);
+}
+
+.note-row__detail {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--ice);
+}
+
+.note-row__meta time {
+  /* Above the row's link, so hovering it shows the full date. */
+  position: relative;
+  z-index: 1;
+}
+
+.note-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.note-row__kind {
+  color: var(--ice);
+}
+
+.note-row.is-read .note-row__kind {
+  color: var(--muted);
+}
+
+.note-row .note-actions {
+  margin-top: 6px;
+}
+
+.note-row__status {
+  position: relative;
+  z-index: 1;
+  align-self: center;
+  min-width: 82px;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 6px 9px;
+  background: none;
+  border: 1px solid var(--hair);
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease, box-shadow 200ms ease;
+}
+
+.note-row__status.is-unread {
+  color: var(--ice-hot);
+  background: var(--btn);
+  border-color: var(--ice);
+  box-shadow: 0 0 16px -8px var(--glow);
+}
+
+.note-row__status.is-unread::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-right: 7px;
+  vertical-align: 1px;
+  background: var(--ice);
+  box-shadow: 0 0 8px var(--glow);
+}
+
+.note-row__status.is-read {
+  color: var(--muted);
+}
+
+.note-row__status:hover,
+.note-row__status:focus-visible {
+  color: var(--ice-hot);
+  border-color: var(--ice-hot);
+  outline: none;
+}
+
+/* Unread messages on the notifications page: the bell's brighter edge, and
+   the last message as a single line under the sentence. */
+.note-row--message.is-unread {
+  border-left-color: var(--ice-hot);
+}
+
+/* The empty slot that keeps the checkbox column is not clickable. */
+.note-row--message .note-row__check {
+  cursor: default;
+}
+
+.note-row__preview {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: inherit;
+  font-size: 13px;
+  letter-spacing: 0;
+  color: var(--foreground);
+}
+
+.note-row.is-fresh {
+  animation:
+    alert-arrive 360ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    alert-flash 1600ms ease-out;
+}
+
+/* --- notifications on narrow screens -------------------------------------- */
+
+@media (max-width: 900px) {
+  /* The nav wraps onto more rows here; a fixed height made those rows spill
+     over the page (and over the bell). */
+  .nav {
+    height: auto;
+    min-height: var(--nav-h);
+  }
+}
+
+@media (max-width: 640px) {
+  /* Full width under the nav, however many rows it wrapped onto: anchored
+     to the bell, the list would run off the left edge of a phone. */
+  .nav {
+    position: relative;
+  }
+
+  .nav__alerts {
+    position: static;
+  }
+
+  .alerts {
+    top: calc(100% + 6px);
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
+
+  /* At the bottom, clear of the nav's buttons. */
+  .toasts {
+    top: auto;
+    bottom: 12px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
+
+  .notes-tools__filters {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  /* "Mark all as read" drops under the title instead of being cut off. */
+  .notes-page .feed__head {
+    flex-wrap: wrap;
+  }
+
+  .notes-page .feed__head::after {
+    display: none;
+  }
+
+  .note-row {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    gap: 0 12px;
+    padding: 12px;
+  }
+
+  .note-row.is-unread {
+    padding-left: 11px;
+  }
+
+  .note-row__status {
+    grid-column: 3;
+    justify-self: start;
+    margin-top: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-slot,
+  .toast-slot.is-leaving,
+  .toasts__bar,
+  .note-row.is-fresh,
+  .notes-menu__list {
+    animation: none;
+  }
+}
+
+/* --- right rail: find users + who is online ------------------------------ */
+
+/* Find users moved to the right rail. The rail is hidden at 1200px and
+   below, so the left sidebar keeps a copy that only shows there. */
+@media (min-width: 1201px) {
+  .feed-side__finder {
+    display: none;
+  }
+}
+
+.rail__avatar {
+  position: relative;
+  flex-shrink: 0;
+  display: inline-flex;
+}
+
+.rail__dot {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--sys-success);
+  border: 2px solid var(--bg);
+  box-shadow: 0 0 8px var(--sys-success);
+}
+
+.rail__go {
+  flex-shrink: 0;
+  width: 13px;
+  height: 13px;
+  color: var(--muted);
+  transition: color 160ms ease, transform 160ms ease;
+}
+
+.rail__row:hover .rail__go {
+  color: var(--ice-hot);
+  transform: translateX(2px);
+}
+
+.rail__online-count {
+  color: var(--sys-success);
+}
+/* ===============================================================
+   ICONS — the line-glyph set (see components/Icon.tsx)
+   ---------------------------------------------------------------
+   Every glyph is a 16x16 viewBox drawn in currentColor, so it
+   inherits its control's muted / hover / active / danger ink.
+   Only the box size is set here, per slot, because the optical
+   weight that suits a 13px tab is not the one that suits a nav
+   link. This block lives at the end of system.css, which loads
+   after globals.css, so these sizes are the last word.
+   =============================================================== */
+
+.sys-icon {
+  display: block;
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+}
+
+/* Nav sections: glyph beside the label, not replacing it — the
+   letter-spaced uppercase labels carry the theme. */
+.nav__links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav__links a .sys-icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* The current section's glyph picks up the same glow as its label. */
+.nav__links a.is-active .sys-icon {
+  filter: drop-shadow(0 0 6px var(--glow));
+}
+
+.profile__tab .sys-icon {
+  width: 13px;
+  height: 13px;
+}
+
+.profile__tab.is-active .sys-icon {
+  filter: drop-shadow(0 0 6px var(--glow));
+}
+
+.follow-button__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.follow-button__btn .sys-icon {
+  width: 13px;
+  height: 13px;
+}
+
+.profile__action .sys-icon,
+.profile__sealed-action .sys-icon {
+  width: 12px;
+  height: 12px;
+}
+
+.post__comments .sys-icon {
+  width: 12px;
+  height: 12px;
+}
+
+.post__privacy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.post__privacy .sys-icon {
+  width: 10px;
+  height: 10px;
+}
+
+.profile__visibility {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.profile__visibility .sys-icon {
+  width: 10px;
+  height: 10px;
+}
+
+/* The 24px close box centres its glyph instead of a "×" character. */
+.drawer__close {
+  display: inline-grid;
+  place-items: center;
+}
+
+.drawer__close .sys-icon {
+  width: 11px;
+  height: 11px;
+}
+
+.rail__all {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.rail__all .sys-icon {
+  width: 11px;
+  height: 11px;
+}
+
+.sys-tabs button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.sys-tabs button .sys-icon {
+  width: 12px;
+  height: 12px;
+}
+
+.sys-tag--category {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sys-tag--category .sys-icon {
+  width: 10px;
+  height: 10px;
+}
+
+/* The big marks: an empty log, and a sealed profile's seal. */
+.profile__empty-mark .sys-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.profile__sealed-mark .sys-icon {
+  width: 24px;
+  height: 24px;
+}
+
+.profile__tab-count .sys-icon {
+  width: 11px;
+  height: 11px;
+}
+
+/* === ui-v2: app shell ====================================================== */
+/* Sidebar on the left, top bar with search above the page. The palette,
+   type and system-window details are the same as everywhere else; only the
+   frame is new. The auth screens keep the old plain header (.nav). */
+
+:root {
+  --side-w: 250px;
+  --side-w-narrow: 72px;
+}
+
+.shell {
+  flex: 1;
+  display: grid;
+  grid-template-columns: var(--side-w) minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.shell__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.shell__main {
+  flex: 1;
+  min-width: 0;
+}
+
+/* --- sidebar ------------------------------------------------------------- */
+
+.side {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: 100vh;
+  padding: 16px 14px 18px;
+  background: var(--navbar);
+  border-right: 1px solid var(--hair);
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hair-strong) transparent;
+}
+
+.side__brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 6px 8px 16px;
+  border-bottom: 1px solid var(--hair);
+  font-family: var(--font-rajdhani), var(--font-geist-sans), sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--foreground);
+  white-space: nowrap;
+}
+
+.side__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.side__link,
+.side__logout {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 12px;
+  font-family: var(--font-rajdhani), var(--font-geist-sans), sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-align: left;
+  color: var(--muted);
+  background: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: color 160ms ease, background 160ms ease, border-color 160ms ease, box-shadow 200ms ease;
+}
+
+.side__link:hover,
+.side__link:focus-visible {
+  color: var(--ice-hot);
+  background: var(--panel);
+  border-color: var(--hair);
+  outline: none;
+}
+
+/* The current section: lit, with the bar on the sidebar's edge that the
+   reference design uses. */
+.side__link.is-active {
+  color: var(--ice-hot);
+  background: var(--btn);
+  border-color: var(--hair-strong);
+  box-shadow: 0 0 22px -10px var(--glow), inset 0 0 18px -12px var(--glow);
+  text-shadow: 0 0 12px var(--glow);
+}
+
+.side__link.is-active::before {
+  content: "";
+  position: absolute;
+  left: -15px;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  background: var(--ice);
+  box-shadow: 0 0 10px var(--glow);
+}
+
+.side__icon {
+  width: 15px;
+  height: 15px;
+}
+
+.side__link.is-active .side__icon {
+  filter: drop-shadow(0 0 6px var(--glow));
+}
+
+.side__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.side__count {
+  flex-shrink: 0;
+  min-width: 20px;
+  padding: 2px 6px;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-align: center;
+  color: var(--bg);
+  background: var(--ice);
+  box-shadow: 0 0 14px -2px var(--glow);
+}
+
+.side__me {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--hair);
+}
+
+.side__me-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+.side__me-link:hover {
+  background: var(--panel);
+  border-color: var(--hair);
+}
+
+.side__me-avatar {
+  width: 34px;
+  height: 34px;
+  font-size: 14px;
+}
+
+.side__me-id {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.side__me-name {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--foreground);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.side__me-handle {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+}
+
+.side__logout:hover,
+.side__logout:focus-visible {
+  color: var(--danger);
+  border-color: var(--danger-line);
+  outline: none;
+}
+
+/* Hidden until the sidebar is off screen (phones). */
+.shell__scrim {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  padding: 0;
+  background: rgba(5, 8, 15, 0.62);
+  border: 0;
+  cursor: pointer;
+}
+
+/* --- top bar -------------------------------------------------------------- */
+
+/* Not sticky, and no z-index: either would make it a stacking context that
+   trapped the bell's list under the comment drawer (z 44/45). */
+.top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: var(--nav-h);
+  padding: 0 24px;
+  background: var(--navbar);
+  border-bottom: 1px solid var(--hair);
+}
+
+.top__menu,
+.top__brand {
+  display: none;
+}
+
+.top__actions {
+  margin-left: auto;
+  gap: 16px;
+}
+
+.top__me {
+  color: var(--foreground);
+}
+
+/* --- search ---------------------------------------------------------------- */
+
+.search {
+  position: relative;
+  flex: 0 1 460px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+/* What the glyph and the clear button sit against, at every width. */
+.search__field {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.search__glyph {
+  position: absolute;
+  left: 12px;
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.search__input {
+  width: 100%;
+  padding: 9px 34px 9px 36px;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--foreground);
+  background: var(--field);
+  border: 1px solid var(--hair-strong);
+  border-radius: 0;
+  outline: none;
+  transition: border-color 160ms ease, box-shadow 200ms ease;
+}
+
+.search__input::placeholder {
+  color: var(--muted);
+}
+
+.search__input::-webkit-search-cancel-button,
+.search__input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.search__input:focus {
+  border-color: var(--ice);
+  box-shadow: 0 0 0 1px var(--ice), 0 0 26px -8px var(--glow);
+}
+
+.search__clear {
+  position: absolute;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  color: var(--muted);
+  background: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.search__clear .sys-icon {
+  width: 11px;
+  height: 11px;
+}
+
+.search__clear:hover,
+.search__clear:focus-visible {
+  color: var(--ice-hot);
+  border-color: var(--hair-strong);
+  outline: none;
+}
+
+.search__panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 50;
+  max-height: min(70vh, 560px);
+  overflow-y: auto;
+  padding: 6px;
+  background: linear-gradient(var(--navbar), var(--navbar)), var(--bg);
+  border: 1px solid var(--frame);
+  box-shadow: 0 0 0 1px var(--hair), 0 24px 50px -30px rgba(0, 0, 0, 0.8), 0 0 40px -14px var(--glow);
+  animation: feed-unfold 220ms cubic-bezier(0.16, 0.9, 0.24, 1) both;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hair-strong) transparent;
+}
+
+.search__section + .search__section {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--hair);
+}
+
+.search__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px 4px;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 9px;
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ice);
+}
+
+.search__head .sys-icon {
+  width: 11px;
+  height: 11px;
+}
+
+.search__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.search__row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 8px 10px;
+  color: inherit;
+  text-decoration: none;
+  border-left: 2px solid transparent;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.search__row:hover,
+.search__row:focus-visible {
+  background: var(--btn);
+  border-left-color: var(--ice);
+  outline: none;
+}
+
+.search__avatar {
+  width: 28px;
+  height: 28px;
+  font-size: 12px;
+}
+
+.search__kind {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: var(--ice);
+  border: 1px solid var(--hair-strong);
+}
+
+.search__kind .sys-icon {
+  width: 13px;
+  height: 13px;
+}
+
+.search__body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.search__name {
+  font-size: 13px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search__meta {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search__excerpt {
+  font-size: 12px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search__excerpt mark {
+  color: var(--ice-hot);
+  background: none;
+  text-shadow: 0 0 10px var(--glow);
+}
+
+.search__note {
+  padding: 12px 10px;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+/* --- the page columns inside the shell ------------------------------------- */
+
+/* The shell's sidebar replaced the old left column, so the feed, groups and
+   notifications pages are the content and the live rail. */
+.feed-shell--rail {
+  grid-template-columns: minmax(0, 1fr) 340px;
+}
+
+/* Wider than before: the old column sat between two sidebars. Three or four
+   post columns fit on a large screen now. */
+.feed-col {
+  max-width: 1160px;
+}
+
+@media (max-width: 1280px) {
+  .feed-shell--rail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .feed-rail {
+    display: none;
+  }
+}
+
+/* --- settings page ----------------------------------------------------------- */
+
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: min(100%, 760px);
+  margin: 0 auto;
+}
+
+.settings__panel {
+  gap: 14px;
+}
+
+.settings__hint {
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.settings__hint a {
+  color: var(--ice);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.settings__hint a:hover {
+  color: var(--ice-hot);
+}
+
+.settings__choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.settings__choice {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 14px;
+  text-align: left;
+  color: var(--muted);
+  background: var(--panel);
+  border: 1px solid var(--hair);
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease, background 160ms ease, box-shadow 200ms ease;
+}
+
+/* The radio lies over its card, invisible, like the switch's checkbox. */
+.settings__choice input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.settings__choice .sys-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.settings__choice strong {
+  font-family: var(--font-rajdhani), var(--font-geist-sans), sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.settings__choice small {
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.settings__choice:hover {
+  color: var(--ice-hot);
+  border-color: var(--hair-strong);
+}
+
+/* Focus lands on the chosen card, which already has the ice border, so the
+   ring is its own. */
+.settings__choice:has(input:focus-visible) {
+  outline: 1px solid var(--ice);
+  outline-offset: 2px;
+}
+
+.settings__choice.is-active {
+  color: var(--ice-hot);
+  background: var(--btn);
+  border-color: var(--ice);
+  box-shadow: 0 0 22px -10px var(--glow), inset 0 0 18px -12px var(--glow);
+}
+
+.settings__choice.is-active .sys-icon {
+  filter: drop-shadow(0 0 6px var(--glow));
+}
+
+.settings__switch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 14px;
+  background: var(--panel);
+  border: 1px solid var(--hair);
+  cursor: pointer;
+}
+
+.settings__switch-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.settings__switch-text strong {
+  font-family: var(--font-rajdhani), var(--font-geist-sans), sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ice-hot);
+}
+
+.settings__switch-text small {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* The real input stays on top of the drawn switch, invisible, so keyboard
+   and screen readers work as normal. */
+.settings__switch input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.settings__toggle {
+  position: relative;
+  flex-shrink: 0;
+  width: 42px;
+  height: 22px;
+  background: var(--field);
+  border: 1px solid var(--hair-strong);
+  transition: border-color 160ms ease, background 160ms ease, box-shadow 200ms ease;
+}
+
+.settings__toggle::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  background: var(--muted);
+  transition: transform 160ms ease, background 160ms ease;
+}
+
+.settings__switch input:checked + .settings__toggle {
+  background: var(--btn);
+  border-color: var(--ice);
+  box-shadow: 0 0 14px -6px var(--glow);
+}
+
+.settings__switch input:checked + .settings__toggle::after {
+  transform: translateX(20px);
+  background: var(--ice);
+  box-shadow: 0 0 8px var(--glow);
+}
+
+.settings__switch input:focus-visible + .settings__toggle {
+  outline: 1px solid var(--ice);
+  outline-offset: 2px;
+}
+
+.settings__facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 9px 18px;
+  margin: 0;
+}
+
+.settings__facts dt {
+  align-self: center;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.settings__facts dd {
+  margin: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.settings__handle {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+/* --- composer: post text box --------------------------------------------- */
+
+/* It can still be dragged taller or shorter, but never below one line of
+   text: one line (1.6em) plus its 13px padding and 1px border on each side. */
+.composer-sys textarea {
+  min-height: calc(1.6em + 28px);
+}
+
+/* --- tablets: the sidebar narrows to its icons ------------------------------ */
+
+@media (max-width: 1180px) {
+  .shell {
+    grid-template-columns: var(--side-w-narrow) minmax(0, 1fr);
+  }
+
+  .side {
+    padding: 16px 10px 18px;
+  }
+
+  .side__brand {
+    justify-content: center;
+    padding: 6px 0 14px;
+  }
+
+  .side__wordmark,
+  .side__label,
+  .side__me-id {
+    display: none;
+  }
+
+  .side__link,
+  .side__logout {
+    justify-content: center;
+    gap: 0;
+    padding: 12px 0;
+  }
+
+  .side__link.is-active::before {
+    left: -11px;
+  }
+
+  .side__count {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    min-width: 17px;
+    padding: 1px 4px;
+    font-size: 9px;
+  }
+
+  .side__me-link {
+    justify-content: center;
+    padding: 8px 0;
+  }
+}
+
+/* --- phones: the sidebar slides in over the page ---------------------------- */
+
+@media (max-width: 900px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .side {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 70;
+    width: min(290px, 84vw);
+    height: auto;
+    padding: 16px 14px 18px;
+    border-right: 1px solid var(--frame);
+    box-shadow: 0 0 60px -10px rgba(0, 0, 0, 0.8);
+    transform: translateX(-100%);
+    /* Hidden as well as off screen, so its links leave the tab order and
+       the accessibility tree while it is closed. The delay lets the slide
+       out finish first. */
+    visibility: hidden;
+    transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s 220ms;
+  }
+
+  .shell.is-menu-open .side {
+    transform: none;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  .shell.is-menu-open .shell__scrim {
+    display: block;
+  }
+
+  .side__brand {
+    justify-content: flex-start;
+    padding: 6px 8px 16px;
+  }
+
+  .side__wordmark,
+  .side__label {
+    display: block;
+  }
+
+  .side__me-id {
+    display: flex;
+  }
+
+  .side__link,
+  .side__logout {
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 11px 12px;
+  }
+
+  .side__link.is-active::before {
+    left: -15px;
+  }
+
+  .side__count {
+    position: static;
+    min-width: 20px;
+    padding: 2px 6px;
+    font-size: 10px;
+  }
+
+  .side__me-link {
+    justify-content: flex-start;
+    padding: 8px 10px;
+  }
+
+  .top {
+    gap: 10px;
+    padding: 0 12px;
+  }
+
+  .top__menu {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    color: var(--ice);
+    background: none;
+    border: 1px solid var(--hair-strong);
+    cursor: pointer;
+  }
+
+  .top__menu .sys-icon {
+    width: 15px;
+    height: 15px;
+  }
+
+  .top__brand {
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .top__brand .nav__mark {
+    width: 26px;
+    height: 26px;
+  }
+
+  .search {
+    flex: 1 1 auto;
+  }
+
+  .top__actions {
+    gap: 10px;
+  }
+
+  .top__me .nav__me-id {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Anchored to the box, the results would be squeezed into it; full width
+     under the top bar instead. */
+  .search {
+    position: static;
+  }
+
+  .search__panel {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 12px;
+    right: 12px;
+  }
+
+  .search__input {
+    padding: 9px 32px;
+  }
+
+  .search__glyph {
+    left: 10px;
+  }
+
+  .search__clear {
+    right: 5px;
+  }
+
+  .settings__choices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .side,
+  .search__panel {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* --- messages: load earlier messages ------------------------------------- */
+
+/* Centred at the top of the thread, above the oldest message loaded so far. */
+.chat__older {
+  align-self: center;
+  margin: 0 auto 10px;
+}
+
+/* In place of the composer, for an old conversation you can only read. */
+.chat__readonly {
+  padding: 0.9rem 1rem;
+  border-top: 1px solid var(--hair);
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* === ui-v2: full width, post titles, post page ============================ */
+
+/* Pages use the whole width between the sidebar and the edge (or the rail),
+   with a small gutter, instead of a centred column with empty strips. */
+.shell__main {
+  padding: 12px;
+}
+
+.shell__main .feed-shell {
+  margin: -12px;
+}
+
+.feed-shell--rail .feed-col,
+.feed-col {
+  max-width: none;
+  margin: 0;
+  padding: 18px 16px 40px;
+}
+
+.shell__main .profile {
+  width: auto;
+  margin: -12px;
+}
+
+.shell__main .chat {
+  max-width: none;
+  height: calc(100dvh - var(--nav-h) - 24px);
+}
+
+.shell__main .groups,
+.shell__main .group,
+.shell__main .settings,
+.shell__main .post-detail {
+  width: 100%;
+  max-width: none;
+}
+
+/* --- post titles ----------------------------------------------------------- */
+
+.post__title {
+  margin: 0;
+  padding: 16px 16px 0;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.post__title a {
+  color: var(--ice-hot);
+  text-decoration: none;
+  transition: text-shadow 160ms ease;
+}
+
+.post__title a:hover {
+  text-shadow: 0 0 14px var(--glow);
+}
+
+.post__title a:focus-visible {
+  outline: 1px solid var(--ice);
+  outline-offset: 3px;
+}
+
+.post__text--desc {
+  padding: 8px 16px 0;
+  color: var(--foreground);
+  opacity: 0.86;
+}
+
+.drawer__source-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ice-hot);
+}
+
+.composer-sys__title {
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--foreground);
+  background: var(--field);
+  border: 1px solid var(--hair-strong);
+  border-radius: 0;
+  padding: 12px 13px;
+  outline: none;
+  transition: border-color 160ms ease, box-shadow 200ms ease;
+}
+
+.composer-sys__title::placeholder {
+  color: var(--muted);
+}
+
+.composer-sys__title:focus {
+  border-color: var(--ice);
+  box-shadow: 0 0 0 1px var(--ice), 0 0 26px -8px var(--glow);
+}
+
+/* --- post page: the post beside its comments ------------------------------- */
+
+.post-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 6px 4px 32px;
+}
+
+.post-page__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 460px);
+  align-items: start;
+  gap: 18px;
+}
+
+.post-page__thread {
+  gap: 14px;
+}
+
+.post-page__thread .drawer__comments {
+  max-height: 60vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hair-strong) transparent;
+}
+
+.comment-row__author {
+  color: var(--ice);
+  text-decoration: none;
+}
+
+.comment-row__author:hover {
+  color: var(--ice-hot);
+}
+
+@media (max-width: 1100px) {
+  .post-page__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .post-page__thread .drawer__comments {
+    max-height: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .shell__main .profile {
+    margin: -12px;
+  }
+}
+
+
+/* --- chat: openers for an empty conversation ----------------------------- */
+
+.chat__start {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin: auto 0;
+  padding: 24px 12px;
+}
+
+/* --- chat: where you stopped reading ------------------------------------- */
+
+/* The line Discord and WhatsApp draw above the first message you have not
+   seen. It stays put while the conversation is open, so new arrivals below
+   it are obviously new. */
+.chat__unread-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0 6px;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--danger);
+}
+
+.chat__unread-line::before,
+.chat__unread-line::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--danger-line);
+}
+
+/* --- chat: the ticks under your own messages ----------------------------- */
+
+/* One tick stored, two delivered, green once it has been read. The second
+   tick draws itself in when it arrives, so the change is noticed without
+   anything jumping. */
+.msg__ticks {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 2px;
+  color: var(--muted);
+  transition: color 220ms ease;
+}
+
+.msg__ticks svg {
+  width: 17px;
+  height: 11px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+
+.msg__tick--second {
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 220ms ease, transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.msg__ticks--delivered .msg__tick--second,
+.msg__ticks--read .msg__tick--second {
+  opacity: 1;
+  transform: none;
+}
+
+.msg__ticks--read {
+  color: var(--success);
+  filter: drop-shadow(0 0 6px var(--success-wash));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .msg__ticks,
+  .msg__tick--second {
+    transition: none;
+  }
+}
+
+/* --- category chips carry their own icon --------------------------------- */
+
+.sys-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.sys-chip .sys-icon {
+  width: 12px;
+  height: 12px;
+}
+
+/* --- groups: the same layout switch the feed has ------------------------- */
+
+/* The switch rides the "All groups" heading, pushed to its right edge. */
+.groups__modes {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+}
+
+.sys-heading:has(.groups__modes) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* In a grid the cards size themselves, so the card's own max-width (which
+   keeps a single-column list readable) has to step aside. */
+.masonry .group-card {
+  max-width: none;
+  width: 100%;
+}
+
+/* Four choices fit the same grid; the Messages ones need a little more room
+   for their sentences. */
+.settings__choices--wide {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+@media (max-width: 640px) {
+  .settings__choices--wide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Post votes
+
+   The arrows and the score read as one control, so they share a single
+   bordered pill rather than sitting as three loose items in the footer next
+   to the comments button. Colour carries the state: your own vote tints the
+   arrow and the number, everything else stays quiet.
+--------------------------------------------------------------------------- */
+.vote {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--panel);
+  border: 1px solid var(--hair-strong);
+  padding: 2px;
+}
+
+.vote__btn {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 28px;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  transition: color 140ms ease, background 140ms ease;
+}
+
+.vote__btn:hover {
+  color: var(--ice-hot);
+  background: var(--btn);
+}
+
+/* The arrow is one closed outline, so "voted" just fills it in. */
+.vote__btn.is-on {
+  color: var(--ice);
+}
+
+.vote__btn.is-on .sys-icon path {
+  fill: currentColor;
+}
+
+.vote__btn .sys-icon {
+  width: 13px;
+  height: 13px;
+}
+
+.vote__score {
+  min-width: 26px;
+  text-align: center;
+  font-family: var(--font-rajdhani), var(--font-geist-sans), sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  color: var(--ice);
+}
+
+/* A downvote of your own is the one case that should not read as approval. */
+.vote__score.is-down {
+  color: var(--danger);
+}
+
+.vote__score.is-up {
+  color: var(--ice-hot);
+}
+
+/* The down arrow sits after the score, so a plain sibling selector reaches it
+   when that is the vote you cast. */
+.vote__score.is-down + .vote__btn.is-on {
+  color: var(--danger);
+}
+
+/* Phones: the footer already wraps, so keep the pill compact beside it. */
+@media (max-width: 480px) {
+  .vote__btn {
+    width: 26px;
+    height: 26px;
+  }
+
+  .vote__score {
+    min-width: 22px;
+    font-size: 12px;
+  }
+}

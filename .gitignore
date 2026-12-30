@@ -1,0 +1,26 @@
+# Go
+backend/*.db
+backend/*.sqlite
+backend/*.sqlite3
+
+# Uploaded files (keep folder, ignore contents)
+uploads/*
+!uploads/.gitkeep
+!uploads/avatars/.gitkeep
+!uploads/posts/.gitkeep
+!uploads/comments/.gitkeep
+
+# Frontend
+frontend/node_modules/
+frontend/.next/
+frontend/dist/
+frontend/build/
+
+# Env
+.env
+.env.local
+
+# OS
+.DS_Store
+Thumbs.db
+

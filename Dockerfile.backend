@@ -1,0 +1,32 @@
+FROM golang:1.25-alpine AS build
+WORKDIR /app
+
+# CGO is required for mattn/go-sqlite3
+RUN apk add --no-cache gcc musl-dev
+ENV CGO_ENABLED=1
+
+# Copied first so dependency download is cached separately from the source.
+COPY backend/go.mod backend/go.sum ./
+RUN go mod download
+
+COPY backend/ .
+RUN go build -o /server .
+
+# Same Alpine release the build stage runs on (golang:1.25-alpine). A cgo
+# binary is linked against the build image's musl, so running it on an older
+# musl is asking for a loader error that only shows up in the container.
+FROM alpine:3.22
+WORKDIR /app
+COPY --from=build /server /app/server
+
+# The migration runner reads file://pkg/db/migrations/sqlite relative to the
+# working directory, so the migrations have to be in the image. Without this
+# the container starts and dies on "migration init".
+COPY --from=build /app/pkg/db/migrations ./pkg/db/migrations
+
+# Holds the SQLite file. docker-compose mounts a volume here so the database
+# survives a container restart.
+RUN mkdir -p /app/data
+
+EXPOSE 8080
+CMD ["/app/server"]
